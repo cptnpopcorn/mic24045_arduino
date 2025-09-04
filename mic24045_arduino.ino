@@ -38,18 +38,20 @@ using mic_setting2 =  __attribute__((packed)) struct
 uint8_t mic_encode_vout(float v) noexcept
 {
   if (v < .64f) return 0x00;
-  if (v < 1.29f) return static_cast<uint8_t>(min((v - .64f) * (1.f / .005f), 0x80));
-  if (v < 1.98f) return 0x81 + static_cast<uint8_t>(min((v - 1.29f) * (1.f / .01f), 0x42));
-  if (v < 4.75f) return 0xC4 + static_cast<uint8_t>(min((v - 1.98f) * (1.f / .03f), 0x30));
-  return 0xF4 + static_cast<uint8_t>(min((v - 4.75f) * .05f, 0x0B));
+  if (v < 1.28f) return static_cast<uint8_t>((v - .64f) * ((1.f + .0025f) / .005f));
+  if (v < 1.95f) return 0x80 + static_cast<uint8_t>((v - 1.28f) * ((1.f + .005f) / .01f));
+  if (v < 3.45f) return 0xC3 + static_cast<uint8_t>((v - 1.95f) * ((1.f + .015f) / .03f));
+  if (v < 4.75) return 0xF4;
+  if (v < 5.25) return 0xF5 + static_cast<uint8_t>((v - 4.75f) * ((1.f + .025f) / .05f));
+  return 0xFF;
 }
 
 float mic_decode_vout(uint8_t e) noexcept
 {
-  if (e < 0x81) return .64f + e * .005f;
-  if (e < 0xC4) return 1.29f + (e - 0x81) * 0.01f;
-  if (e < 0xF4) return 1.98f + (e - 0xC4) * 0.03f;
-  return 4.75f + (e - 0xF4) * 0.05f;
+  if (e < 0x80) return .64f + e * .005f;
+  if (e < 0xC3) return 1.28f + (e - 0x80) * .01f;
+  if (e < 0xF5) return 1.95f + (e - 0xC3) * .03f;
+  return 4.75f + (e - 0xF5) * 0.05f;
 }
 
 void print_field(const char* name, uint8_t bit)
